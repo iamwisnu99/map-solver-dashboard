@@ -1,0 +1,14 @@
+{
+  "name": "map-solver-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Private Telegram Mini App admin dashboard for MAP Solver license, device, and agreement management.",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node test/dashboard.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

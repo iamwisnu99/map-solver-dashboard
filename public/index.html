@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
+  <title>MAP Solver — Panel Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <!-- Auth Gate (only shown if opened outside Telegram or unauthorized) -->
+  <div id="authGate" class="auth-gate hidden" role="main">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <svg class="brand-mark" width="24" height="20" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+          <rect x="0" y="1" width="24" height="3" rx="1.5" fill="#171717"/>
+          <rect x="0" y="8.5" width="18" height="3" rx="1.5" fill="#171717"/>
+          <rect x="0" y="16" width="12" height="3" rx="1.5" fill="#15803d"/>
+        </svg>
+        <span class="brand-name">MAP Solver</span>
+      </div>
+      <h1 class="auth-title">Akses terbatas admin</h1>
+      <p id="authMessage" class="auth-desc">Buka halaman ini melalui tombol Mini App pada bot Telegram admin Anda untuk verifikasi otomatis.</p>
+      <form id="fallbackLoginForm" class="auth-form hidden" autocomplete="off">
+        <label class="field-label" for="adminKeyInput">Kunci akses browser</label>
+        <input id="adminKeyInput" type="password" class="input" placeholder="Masukkan kunci akses admin" required>
+        <button type="submit" class="btn btn-primary btn-full">Masuk ke dashboard</button>
+      </form>
+      <button id="retryAuthBtn" type="button" class="btn btn-secondary btn-full">Coba verifikasi ulang</button>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <svg class="brand-mark" width="22" height="18" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+            <rect x="0" y="1" width="24" height="3" rx="1.5" fill="#171717"/>
+            <rect x="0" y="8.5" width="18" height="3" rx="1.5" fill="#171717"/>
+            <rect x="0" y="16" width="12" height="3" rx="1.5" fill="#15803d"/>
+          </svg>
+          <div>
+            <div class="brand-name">MAP Solver</div>
+            <div class="brand-sub">Panel admin</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Operasional</div>
+        <button type="button" class="nav-item is-active" data-tab="customers">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Pelanggan</span>
+          <span id="navBadgeCustomers" class="nav-count">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="agreements">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+            <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+            <path d="M9 15l2 2 4-4"/>
+          </svg>
+          <span>Persetujuan</span>
+          <span id="navBadgeAgreements" class="nav-count">0</span>
+        </button>
+
+        <div class="nav-section-label">Integrasi</div>
+        <button type="button" class="nav-item" data-tab="bot">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4Z"/>
+            <path d="M22 2 11 13"/>
+          </svg>
+          <span>Mini App Bot</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-pill">
+          <span class="status-dot dot-active" aria-hidden="true"></span>
+          <div class="admin-meta">
+            <div id="sidebarAdminName" class="admin-name">Admin</div>
+            <div id="sidebarAuthMode" class="admin-sub">Telegram terverifikasi</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <svg class="brand-mark" width="20" height="16" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+              <rect x="0" y="1" width="24" height="3" rx="1.5" fill="#171717"/>
+              <rect x="0" y="8.5" width="18" height="3" rx="1.5" fill="#171717"/>
+              <rect x="0" y="16" width="12" height="3" rx="1.5" fill="#15803d"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="pageTitle" class="page-title">Pelanggan</h1>
+            <p id="pageSubtitle" class="page-subtitle">Ringkasan lisensi aktif dan perangkat terikat</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="refreshBtn" type="button" class="btn btn-secondary btn-icon-only" aria-label="Muat ulang data" title="Muat ulang">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+          </button>
+          <button id="openCreateBtn" type="button" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="M12 5v14"/>
+            </svg>
+            <span>Tambah pelanggan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Content -->
+      <main class="content">
+        <!-- TAB 1: PELANGGAN & RINGKASAN -->
+        <section id="tabCustomers" class="tab-panel">
+          <!-- 4 Stat Cards (Numbers only, tabular) -->
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-label">Lisensi aktif</div>
+              <div id="statActive" class="stat-value">0</div>
+              <div id="statActiveSub" class="stat-delta">dari 0 total pelanggan</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Segera habis</div>
+              <div id="statExpiring" class="stat-value">0</div>
+              <div id="statExpiringSub" class="stat-delta">sisa 1 sampai 3 hari</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Perangkat terikat</div>
+              <div id="statDevices" class="stat-value">0</div>
+              <div id="statDevicesSub" class="stat-delta">dari 0 kuota aktif</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-label">Estimasi bulanan</div>
+              <div id="statRevenue" class="stat-value">Rp 0</div>
+              <div id="statRevenueSub" class="stat-delta">Rp 79.000 per lisensi aktif</div>
+            </article>
+          </div>
+
+          <!-- Asymmetric Overview Row: Main Chart (2/3) + Attention List (1/3) -->
+          <div class="overview-split">
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Distribusi masa aktif lisensi</h2>
+                  <p class="card-sub">Pengelompokan sisa waktu langganan seluruh pelanggan</p>
+                </div>
+                <span id="lastUpdatedLabel" class="mono-meta">-</span>
+              </div>
+              <div id="runwayChart" class="chart-wrap" role="img" aria-label="Grafik distribusi masa aktif lisensi"></div>
+            </article>
+
+            <article class="card attention-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Perlu tindak lanjut</h2>
+                  <p class="card-sub">Segera habis atau sudah kedaluwarsa</p>
+                </div>
+              </div>
+              <div id="attentionList" class="attention-list"></div>
+            </article>
+          </div>
+
+          <!-- Customer Management Table -->
+          <article class="card table-card">
+            <div class="table-toolbar">
+              <div class="search-box">
+                <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input id="searchInput" type="search" class="input search-input" placeholder="Cari nama, kode lisensi, atau email">
+              </div>
+
+              <div class="filter-bar" role="tablist" aria-label="Filter status pelanggan">
+                <button type="button" class="filter-tab is-active" data-filter="all">Semua</button>
+                <button type="button" class="filter-tab" data-filter="active">Aktif</button>
+                <button type="button" class="filter-tab" data-filter="expiring">Segera habis</button>
+                <button type="button" class="filter-tab" data-filter="expired">Kedaluwarsa</button>
+                <button type="button" class="filter-tab" data-filter="banned">Diblokir</button>
+              </div>
+            </div>
+
+            <div id="customerTableWrap" class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pelanggan</th>
+                    <th>License Key</th>
+                    <th>Status</th>
+                    <th>Masa aktif</th>
+                    <th class="col-num">Perangkat</th>
+                    <th class="col-actions">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="customerTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Mobile List View (zero horizontal overflow on Telegram phone viewport) -->
+            <div id="customerMobileList" class="mobile-list"></div>
+
+            <div id="customerEmptyState" class="empty-state hidden">
+              <p class="empty-title">Belum ada data pelanggan yang cocok</p>
+              <p class="empty-desc">Ubah kata kunci pencarian atau tambahkan lisensi pelanggan baru.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- TAB 2: PERSETUJUAN UU ITE -->
+        <section id="tabAgreements" class="tab-panel hidden">
+          <article class="card table-card">
+            <div class="table-toolbar">
+              <div>
+                <h2 class="card-title">Arsip persetujuan elektronik</h2>
+                <p class="card-sub">Dokumen UU ITE yang telah ditandatangani pelanggan</p>
+              </div>
+              <div class="search-box">
+                <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input id="agreementSearchInput" type="search" class="input search-input" placeholder="Cari nama, nomor dokumen, atau WhatsApp">
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Penandatangan</th>
+                    <th>Nomor dokumen</th>
+                    <th>Kontak</th>
+                    <th>Waktu tanda tangan</th>
+                    <th class="col-actions">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="agreementTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="agreementMobileList" class="mobile-list"></div>
+
+            <div id="agreementEmptyState" class="empty-state hidden">
+              <p class="empty-title">Belum ada arsip persetujuan</p>
+              <p class="empty-desc">Dokumen yang ditandatangani pelanggan di portal persetujuan akan tampil di sini.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- TAB 3: PENGATURAN MINI APP BOT -->
+        <section id="tabBot" class="tab-panel hidden">
+          <div class="bot-grid">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Pasang tombol Mini App di Telegram</h2>
+                  <p class="card-sub">Menampilkan tombol buka dashboard langsung di chat bot admin Anda</p>
+                </div>
+              </div>
+
+              <form id="menuSetupForm" class="stack-form">
+                <div class="field">
+                  <label class="field-label" for="miniAppUrlInput">URL dashboard HTTPS</label>
+                  <input id="miniAppUrlInput" type="url" class="input mono-input" placeholder="https://map-solver-dashboard.vercel.app" required>
+                  <span class="field-hint">Otomatis terisi dengan alamat website saat ini. Wajib menggunakan HTTPS.</span>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field-label" for="menuButtonTextInput">Label tombol</label>
+                    <input id="menuButtonTextInput" type="text" class="input" value="Dashboard" maxlength="24" required>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="menuScopeSelect">Tampilkan untuk</label>
+                    <select id="menuScopeSelect" class="input">
+                      <option value="admin_only">Hanya chat admin (disarankan)</option>
+                      <option value="default">Semua chat bot</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="saveMenuBtn" class="btn btn-primary">Pasang tombol di bot</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Status sesi dan keamanan</h2>
+                  <p class="card-sub">Detail verifikasi akses Mini App aktif</p>
+                </div>
+              </div>
+
+              <dl class="meta-list">
+                <div class="meta-row">
+                  <dt>Metode autentikasi</dt>
+                  <dd id="botInfoMethod" class="mono-text">-</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>ID admin Telegram</dt>
+                  <dd id="botInfoAdminId" class="mono-text">-</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>Status token bot</dt>
+                  <dd id="botInfoToken">-</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>Tarif acuan bulanan</dt>
+                  <dd id="botInfoPrice" class="mono-text">Rp 79.000</dd>
+                </div>
+              </dl>
+
+              <div class="info-note">
+                Seluruh permintaan API diverifikasi di server menggunakan tanda tangan HMAC-SHA256 dari Telegram WebApp dan dibatasi hanya untuk ID admin yang terdaftar.
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (Telegram Mini App friendly) -->
+    <nav class="mobile-nav" aria-label="Navigasi bawah">
+      <button type="button" class="mobile-nav-item is-active" data-tab="customers">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+        </svg>
+        <span>Pelanggan</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-tab="agreements">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+          <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+          <path d="M9 15l2 2 4-4"/>
+        </svg>
+        <span>Persetujuan</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-tab="bot">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m22 2-7 20-4-9-9-4Z"/>
+          <path d="M22 2 11 13"/>
+        </svg>
+        <span>Mini App</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Slide-Over Drawer / Mobile Bottom Sheet -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle" class="drawer-title">Detail pelanggan</h2>
+        <p id="drawerSubtitle" class="drawer-sub"></p>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="btn btn-secondary btn-icon-only" aria-label="Tutup panel">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
